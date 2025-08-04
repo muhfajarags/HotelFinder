@@ -1,0 +1,26 @@
+# Core dependencies
+fastapi==0.104.1
+uvicorn==0.24.0
+elasticsearch==8.11.0
+pydantic==2.0.0
+
+# Data processing
+pandas==2.1.4
+geopandas==0.14.1
+shapely==2.0.2
+numpy==1.24.3
+
+# HTTP requests
+requests==2.31.0
+
+# Logging and configuration
+pyyaml==6.0.1
+
+# Development and testing
+pytest==7.4.3
+pytest-asyncio==0.21.1
+httpx==0.25.2
+
+# Optional: Docker support
+python-dotenv==1.0.0 
+pydantic-settings==2.0.0

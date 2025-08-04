@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bali Tourism Search</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: visible;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            padding: 30px;
+            position: relative;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 25px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .autocomplete-container {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e1e5e9;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            max-height: 600px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            margin-top: 5px;
+        }
+
+        .autocomplete-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s ease;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+        }
+
+        .autocomplete-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-weight: bold;
+            background: #f8f9fa;
+            padding: 12px 20px;
+            border-bottom: 1px solid #e1e5e9;
+            color: #495057;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .item-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .item-icon {
+            font-size: 20px;
+            width: 30px;
+            text-align: center;
+        }
+
+        .item-details h4 {
+            margin: 0;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .item-details p {
+            margin: 5px 0 0 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .results-section {
+            padding: 0 30px 30px;
+            display: none;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .result-subtitle {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .hotels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .hotel-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #e1e5e9;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hotel-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .hotel-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .hotel-location {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .back-button {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+        }
+
+        .hotel-detail {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .hotel-detail h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .hotel-detail p {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* Ensure autocomplete is always visible */
+        .autocomplete-container.show {
+            display: block !important;
+        }
+
+        /* Better spacing for autocomplete items */
+        .autocomplete-item .item-content {
+            width: 100%;
+        }
+
+        /* Ensure proper text wrapping */
+        .item-details h4 {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .item-details p {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏝️ Bali Tourism Search</h1>
+            <p>Find hotels, landmarks, and regions in Bali</p>
+        </div>
+
+        <div class="search-section">
+            <div class="search-container">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="search-input" 
+                    placeholder="Search for hotels, landmarks, or regions..."
+                    autocomplete="off"
+                >
+                <div id="autocompleteContainer" class="autocomplete-container"></div>
+            </div>
+        </div>
+
+        <div id="resultsSection" class="results-section">
+            <button id="backButton" class="back-button" onclick="goBack()">← Back to Search</button>
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+        let searchTimeout;
+        let currentView = 'search'; // 'search', 'landmark', 'region', 'hotel'
+
+        const searchInput = document.getElementById('searchInput');
+        const autocompleteContainer = document.getElementById('autocompleteContainer');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsContent = document.getElementById('resultsContent');
+
+        // Search input event listener with debouncing
+        searchInput.addEventListener('input', function(e) {
+            const query = e.target.value.trim();
+            clearTimeout(searchTimeout);
+            
+            if (query.length === 0) {
+                hideAutocomplete();
+                return;
+            }
+
+            // Debounce search requests (300ms delay)
+            searchTimeout = setTimeout(() => {
+                fetchAutocomplete(query);
+            }, 300);
+        });
+
+        // Hide autocomplete when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.search-container')) {
+                hideAutocomplete();
+            }
+        });
+
+        // Fetch autocomplete suggestions
+        async function fetchAutocomplete(query) {
+            try {
+                showLoading();
+                
+                const url = `${API_BASE_URL}/autocomplete?q=${encodeURIComponent(query)}`;
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                    },
+                    mode: 'cors',
+                    credentials: 'omit'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+                }
+                
+                const data = await response.json();
+                displayAutocomplete(data);
+            } catch (error) {
+                console.error('Error in fetchAutocomplete:', error);
+                showError(`Error: ${error.message}`);
+            }
+        }
+
+        // Display autocomplete results
+        function displayAutocomplete(data) {
+            let html = '';
+
+            // Regions section
+            if (data.regions && Array.isArray(data.regions) && data.regions.length > 0) {
+                html += '<div class="section-title">📍 Regions</div>';
+                data.regions.forEach(region => {
+                    html += `
+                        <div class="autocomplete-item" onclick="selectRegion('${region.desa || ''}')">
+                            <div class="item-content">
+                                <div class="item-icon">📍</div>
+                                <div class="item-details">
+                                    <h4>${region.desa || 'Unknown'}</h4>
+                                    <p>${region.kecamatan || ''}, ${region.kab_kota || ''} (${region.hotel_count || 0} hotels)</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // Landmarks section
+            if (data.landmarks && Array.isArray(data.landmarks) && data.landmarks.length > 0) {
+                html += '<div class="section-title">🏛️ Landmarks</div>';
+                data.landmarks.forEach(landmark => {
+                    html += `
+                        <div class="autocomplete-item" onclick="selectLandmark('${landmark.name || ''}')">
+                            <div class="item-content">
+                                <div class="item-icon">🏛️</div>
+                                <div class="item-details">
+                                    <h4>${landmark.name || 'Unknown'}</h4>
+                                    <p>${landmark.leisure || ''} (${landmark.hotel_count || 0} nearby hotels)</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // Hotels section
+            if (data.hotels && Array.isArray(data.hotels) && data.hotels.length > 0) {
+                html += '<div class="section-title">🏨 Hotels</div>';
+                data.hotels.forEach(hotel => {
+                    html += `
+                        <div class="autocomplete-item" onclick="selectHotel('${hotel.name || ''}')">
+                            <div class="item-content">
+                                <div class="item-icon">🏨</div>
+                                <div class="item-details">
+                                    <h4>${hotel.name || 'Unknown'}</h4>
+                                    <p>${hotel.tourism || ''}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            if (html === '') {
+                html = '<div class="autocomplete-item"><div class="no-results">No results found</div></div>';
+            }
+
+            autocompleteContainer.innerHTML = html;
+            showAutocomplete();
+        }
+
+        // Selection handlers
+        function selectLandmark(name) {
+            currentView = 'landmark';
+            hideAutocomplete();
+            searchInput.value = name;
+            fetchLandmarkSearch(name);
+        }
+
+        function selectRegion(name) {
+            currentView = 'region';
+            hideAutocomplete();
+            searchInput.value = name;
+            fetchRegionSearch(name);
+        }
+
+        function selectHotel(name) {
+            currentView = 'hotel';
+            hideAutocomplete();
+            searchInput.value = name;
+            fetchHotelSearch(name);
+        }
+
+        // Fetch landmark search results
+        async function fetchLandmarkSearch(landmarkName) {
+            try {
+                showResultsLoading();
+                
+                const url = `${API_BASE_URL}/landmarksearch?q=${encodeURIComponent(landmarkName)}`;
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                    },
+                    mode: 'cors',
+                    credentials: 'omit'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+                }
+                
+                const data = await response.json();
+                displayLandmarkResults(data);
+            } catch (error) {
+                console.error('Error in fetchLandmarkSearch:', error);
+                showResultsError(`Error: ${error.message}`);
+            }
+        }
+
+        // Fetch region search results
+        async function fetchRegionSearch(regionName) {
+            try {
+                showResultsLoading();
+                
+                const url = `${API_BASE_URL}/regionsearch?q=${encodeURIComponent(regionName)}`;
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                    },
+                    mode: 'cors',
+                    credentials: 'omit'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+                }
+                
+                const data = await response.json();
+                displayRegionResults(data);
+            } catch (error) {
+                console.error('Error in fetchRegionSearch:', error);
+                showResultsError(`Error: ${error.message}`);
+            }
+        }
+
+        // Fetch hotel search results
+        async function fetchHotelSearch(hotelName) {
+            try {
+                showResultsLoading();
+                
+                const url = `${API_BASE_URL}/hotelsearch?q=${encodeURIComponent(hotelName)}`;
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                    },
+                    mode: 'cors',
+                    credentials: 'omit'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+                }
+                
+                const data = await response.json();
+                displayHotelResults(data);
+            } catch (error) {
+                console.error('Error in fetchHotelSearch:', error);
+                showResultsError(`Error: ${error.message}`);
+            }
+        }
+
+        // Display landmark results
+        function displayLandmarkResults(data) {
+            const hotels = data.hotels;
+
+            let html = '';
+
+            if (hotels && hotels.length > 0) {
+                html += '<div class="result-card">';
+                html += '<h3>🏨 Hotels Near Landmark</h3>';
+                html += '<div class="hotels-grid">';
+                hotels.forEach(hotel => {
+                    html += `
+                        <div class="hotel-card" onclick="selectHotel('${hotel.name}')">
+                            <div class="hotel-name">${hotel.name}</div>
+                            <div class="hotel-location">${hotel.tourism || 'Location not specified'}</div>
+                        </div>
+                    `;
+                });
+                html += '</div></div>';
+            } else {
+                html = '<div class="result-card"><div class="no-results">No nearby hotels found</div></div>';
+            }
+
+            resultsContent.innerHTML = html;
+            showResults();
+        }
+
+        // Display region results
+        function displayRegionResults(data) {
+            const hotels = data.hotels;
+
+            let html = '';
+
+            if (hotels && hotels.length > 0) {
+                html += '<div class="result-card">';
+                html += '<h3>🏨 Hotels in Region</h3>';
+                html += '<div class="hotels-grid">';
+                hotels.forEach(hotel => {
+                    html += `
+                        <div class="hotel-card" onclick="selectHotel('${hotel.name}')">
+                            <div class="hotel-name">${hotel.name}</div>
+                            <div class="hotel-location">${hotel.tourism || 'Location not specified'}</div>
+                        </div>
+                    `;
+                });
+                html += '</div></div>';
+            } else {
+                html = '<div class="result-card"><div class="no-results">No hotels found in this region</div></div>';
+            }
+
+            resultsContent.innerHTML = html;
+            showResults();
+        }
+
+        // Display hotel results
+        function displayHotelResults(data) {
+            const hotel = data.hotel;
+
+            let html = `
+                <div class="result-card">
+                    <div class="result-title">🏨 ${hotel.name}</div>
+                    <div class="hotel-detail">
+                        <p><strong>Type:</strong> ${hotel.tourism || 'Not specified'}</p>
+                        <p><strong>Location:</strong> ${hotel.location || 'Not specified'}</p>
+                    </div>
+                </div>
+            `;
+
+            resultsContent.innerHTML = html;
+            showResults();
+        }
+
+        // Utility functions
+        function showAutocomplete() {
+            autocompleteContainer.style.display = 'block';
+            autocompleteContainer.classList.add('show');
+        }
+
+        function hideAutocomplete() {
+            autocompleteContainer.style.display = 'none';
+            autocompleteContainer.classList.remove('show');
+        }
+
+        function showLoading() {
+            autocompleteContainer.innerHTML = '<div class="loading">Loading...</div>';
+            showAutocomplete();
+        }
+
+        function showError(message) {
+            autocompleteContainer.innerHTML = `<div class="error">${message}</div>`;
+            showAutocomplete();
+        }
+
+        function showResults() {
+            resultsSection.style.display = 'block';
+        }
+
+        function hideResults() {
+            resultsSection.style.display = 'none';
+        }
+
+        function showResultsLoading() {
+            resultsContent.innerHTML = '<div class="loading">Loading results...</div>';
+            showResults();
+        }
+
+        function showResultsError(message) {
+            resultsContent.innerHTML = `<div class="error">${message}</div>`;
+            showResults();
+        }
+
+        function goBack() {
+            hideResults();
+            searchInput.value = '';
+            searchInput.focus();
+            currentView = 'search';
+        }
+
+        // Initialize
+        console.log('Bali Tourism Search initialized');
+        searchInput.focus();
+    </script>
+</body>
+</html> 
